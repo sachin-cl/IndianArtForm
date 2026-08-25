@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas of Classical Indian Art</title>
+<style>
+  :root{
+    --bg:#151018;
+    --bg2:#1e1622;
+    --panel:#241a29;
+    --panel2:#2c2030;
+    --ink:#f3e9dc;
+    --muted:#c3a98f;
+    --muted2:#9a8270;
+    --line:#42303c;
+    --gold:#e8b04b;
+    --gold-soft:#caa25a;
+    --terracotta:#d0703c;
+    --indigo:#6d7bd6;
+    --verdigris:#5bab97;
+    --rose:#c96a86;
+    --shadow:0 18px 50px rgba(0,0,0,.5);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 12% -8%, #2a1d2b 0%, rgba(42,29,43,0) 60%),
+      radial-gradient(1100px 800px at 108% 10%, #241f34 0%, rgba(36,31,52,0) 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold-soft)}
+
+  header.site{
+    padding:34px 28px 20px;
+    max-width:1280px;margin:0 auto;
+    text-align:center;
+  }
+  .kicker{
+    font-family:var(--sans);
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold);
+    margin:0 0 12px;
+  }
+  header.site h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(30px,5vw,50px);
+    margin:0 0 10px;
+    letter-spacing:.5px;
+    background:linear-gradient(180deg,#fbeecb,#e8b04b 65%,#c98a3d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header.site p.sub{
+    max-width:720px;margin:0 auto;
+    color:var(--muted);
+    font-size:15.5px;
+  }
+  .rule{
+    width:120px;height:1px;margin:20px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  .filters{
+    max-width:1280px;margin:22px auto 0;
+    padding:0 24px;
+    display:flex;flex-wrap:wrap;gap:9px;justify-content:center;align-items:center;
+  }
+  .filters .lbl{
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);
+    margin-right:4px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+    color:var(--muted);
+    padding:7px 14px;border-radius:999px;
+    font-size:12.5px;cursor:pointer;
+    transition:all .18s ease;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#e8b04b)}
+  .chip:hover{border-color:var(--gold-soft);color:var(--ink)}
+  .chip.active{background:var(--gold);color:#2a1c0a;border-color:var(--gold);font-weight:600}
+  .chip.active .dot{background:#2a1c0a}
+
+  .stage{
+    max-width:1280px;margin:22px auto 40px;
+    padding:0 24px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);
+    gap:26px;
+    align-items:start;
+  }
+  @media(max-width:920px){
+    .stage{grid-template-columns:1fr;}
+  }
+
+  .mapwrap{
+    position:sticky;top:16px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #241b2c 0%, #191320 70%);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:14px 10px 8px;
+    box-shadow:var(--shadow);
+  }
+  @media(max-width:920px){ .mapwrap{position:static} }
+  .mapwrap svg{display:block;width:100%;height:auto}
+
+  .land{
+    fill:url(#landgrad);
+    stroke:#6a4e33;stroke-width:1.4;
+    filter:drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  }
+  .grat{stroke:#3a2c3e;stroke-width:.6;fill:none;opacity:.5}
+
+  .marker{cursor:pointer}
+  .marker .halo{fill:var(--c);opacity:0;transition:opacity .25s, r .25s}
+  .marker .pin{fill:var(--c);stroke:#1a121f;stroke-width:1.3;transition:r .18s}
+  .marker .ring{fill:none;stroke:var(--c);stroke-width:1.4;opacity:.55}
+  .marker:hover .pin{r:8.5}
+  .marker:hover .halo{opacity:.28;r:22}
+  .marker.sel .halo{opacity:.4}
+  .marker.sel .pin{stroke:var(--gold);stroke-width:2}
+  .marker .lab{
+    font-family:var(--sans);font-size:11px;fill:var(--ink);
+    paint-order:stroke;stroke:#140f19;stroke-width:3px;stroke-linejoin:round;
+    opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  .marker:hover .lab,.marker.sel .lab{opacity:1}
+  .marker.dim{opacity:.16;filter:grayscale(.6)}
+
+  .maptitle{fill:var(--muted2);font-family:var(--serif);font-size:15px;letter-spacing:2px}
+  .maphint{text-align:center;color:var(--muted2);font-size:11.5px;letter-spacing:.15em;
+    text-transform:uppercase;padding:6px 0 4px}
+
+  /* Detail panel */
+  .panel{
+    background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    min-height:520px;
+  }
+  .card-hero{
+    position:relative;
+    padding:0;
+    border-bottom:1px solid var(--line);
+    background:var(--herobg,#241a29);
+  }
+  .card-hero svg.art{display:block;width:100%;height:210px}
+  .hero-tag{
+    position:absolute;left:16px;top:14px;
+    display:flex;gap:7px;flex-wrap:wrap;
+  }
+  .ptag{
+    font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    background:rgba(20,14,20,.62);backdrop-filter:blur(3px);
+    border:1px solid rgba(255,255,255,.16);
+    color:var(--ink);padding:4px 9px;border-radius:999px;
+  }
+  .card-body{padding:22px 24px 26px}
+  .eyebrow{
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+    margin:0 0 6px;
+  }
+  .card-body h2{
+    font-family:var(--serif);font-weight:600;font-size:29px;margin:0 0 3px;letter-spacing:.4px;
+  }
+  .place{color:var(--muted2);font-size:13.5px;margin:0 0 16px}
+  .meta{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    margin:0 0 18px;
+  }
+  @media(max-width:480px){.meta{grid-template-columns:1fr 1fr}}
+  .meta .m{
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:12px;
+    padding:9px 11px;
+  }
+  .meta .m .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2)}
+  .meta .m .v{font-size:13.5px;color:var(--ink);margin-top:2px;font-weight:600}
+  .lede{font-size:15px;color:var(--ink);margin:0 0 14px}
+  .body-txt{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .context{
+    border-left:2px solid var(--gold-soft);
+    padding:2px 0 2px 15px;margin:18px 0 6px;
+  }
+  .context .k{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .context .t{font-size:13.5px;color:var(--muted);font-style:italic}
+  .masters{font-size:13px;color:var(--muted2);margin-top:16px}
+  .masters b{color:var(--muted);font-weight:600}
+
+  .navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+  .navbtns button{
+    flex:1;background:rgba(255,255,255,.03);color:var(--muted);
+    border:1px solid var(--line);border-radius:11px;padding:10px;
+    font-size:12.5px;cursor:pointer;transition:all .16s;
+  }
+  .navbtns button:hover{border-color:var(--gold-soft);color:var(--ink)}
+
+  footer{
+    max-width:1280px;margin:0 auto;padding:8px 24px 46px;
+    color:var(--muted2);font-size:12px;text-align:center;
+  }
+  footer .rule{margin:0 auto 16px}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <p class="kicker">An Interactive Cartography</p>
+  <h1>Atlas of Classical Indian Art</h1>
+  <p class="sub">Fourteen places where the classical traditions of the subcontinent took form — the painted caves, carved cliffs, temple cities and bronze workshops that shaped Indian art from the Mauryan age to the fall of Vijayanagara. Select a marker to travel there.</p>
+  <div class="rule"></div>
+</header>
+
+<div class="filters" id="filters">
+  <span class="lbl">Filter by tradition</span>
+</div>
+
+<div class="stage">
+  <div class="mapwrap">
+    <div class="maphint">The Indian Subcontinent · c. 250 BCE – 1600 CE</div>
+    <svg id="map" viewBox="0 0 640 760" role="img" aria-label="Map of classical art sites in India"></svg>
+  </div>
+
+  <div class="panel" id="panel"><!-- filled by JS --></div>
+</div>
+
+<footer>
+  <div class="rule"></div>
+  Positions are projected from real coordinates onto a hand-drawn outline, so the map is schematic rather than survey-accurate. Illustrations are original stylised emblems evoking each site's art — not photographs. Compiled as an educational overview of the classical Indian tradition.
+</footer>
+
+<script>
+/* ---------- Data ---------- */
+const TRADITIONS = {
+  mural:  {label:"Painting & Murals", color:"#c96a86"},
+  sculpt: {label:"Sculpture & Relief", color:"#5bab97"},
+  temple: {label:"Temple Architecture", color:"#e8b04b"},
+  bronze: {label:"Bronze & Metal", color:"#d0703c"},
+  rock:   {label:"Rock-cut", color:"#6d7bd6"}
+};
+
+const SITES = [
+  {
+    id:"ajanta", name:"Ajanta Caves", place:"Aurangabad district, Maharashtra",
+    lat:20.552, lng:75.703, tags:["mural","rock"],
+    era:"2nd c. BCE – 5th c. CE", dynasty:"Satavahana & Vākāṭaka", medium:"Fresco-secco murals",
+    lede:"The finest surviving cycle of ancient Indian painting, hidden in a horseshoe gorge above the Waghora river.",
+    body:"Thirty Buddhist prayer halls and monasteries were cut into the basalt cliff in two great phases. The second, under Vākāṭaka patronage, produced murals of astonishing grace — the compassionate <i>Padmapani</i> and blue-skinned <i>Vajrapani</i> bodhisattvas, crowded Jātaka narratives, and courtly women rendered with fluid, boneless line. Rediscovered by a British hunting party in 1819, Ajanta became the touchstone against which all later Indian painting was measured.",
+    context:"Ajanta fixed the classical vocabulary of Indian mural art — the graceful <i>tribhanga</i> pose, modelled 'shading', and narrative registers — that would ripple outward to Bagh, Sri Lanka and across Buddhist Asia.",
+    masters:"Signature works: the Padmapani & Vajrapani Bodhisattvas (Cave 1), the Mahajanaka Jātaka."
+  },
+  {
+    id:"ellora", name:"Ellora & the Kailāsa", place:"Verul, Maharashtra",
+    lat:20.024, lng:75.179, tags:["rock","temple","sculpt"],
+    era:"6th – 10th c. CE", dynasty:"Kalachuri, Chalukya, Rāṣṭrakūṭa", medium:"Monolithic rock-cut architecture",
+    lede:"Thirty-four Hindu, Buddhist and Jain shrines carved side by side — climaxing in a temple hewn from a single hill.",
+    body:"Ellora's crown is Cave 16, the <b>Kailāsanātha</b> — a full-scale Dravidian temple not built but <i>excavated</i>, cut downward from the living rock by Rāṣṭrakūṭa masons who removed some 200,000 tonnes of stone. Its walls seethe with sculpture: Rāvaṇa shaking Mount Kailāsa, Shiva and Parvati at dice. That three faiths worked the same escarpment makes Ellora a rare monument to Indian religious coexistence.",
+    context:"The Kailāsa proved that Indian architects thought sculpturally — conceiving an entire temple as one carved object, the boldest act of the rock-cut tradition.",
+    masters:"Signature work: Kailāsanātha Temple (Cave 16); the Rāvaṇānugraha panel."
+  },
+  {
+    id:"elephanta", name:"Elephanta Caves", place:"Gharapuri Island, Mumbai Harbour",
+    lat:18.963, lng:72.931, tags:["rock","sculpt"],
+    era:"5th – 8th c. CE", dynasty:"Kalachuri (attributed)", medium:"Rock-cut Shaiva sculpture",
+    lede:"An island cave-temple whose colossal three-headed Shiva is one of the supreme images of Indian art.",
+    body:"On an island off Mumbai, a great pillared hall opens onto the <b>Sadāśiva</b> or <i>Trimūrti</i> — a 5.5-metre bust of Shiva showing three aspects: serene creator, wrathful destroyer, and meditative preserver. The modelling is monumental yet inward, the faces heavy with calm. Surrounding panels — Shiva as Ardhanārīśvara, Naṭarāja, and the descent of the Ganges — show the mature Deccan idiom at its most powerful.",
+    context:"The Trimūrti distilled complex theology into a single serene form, a benchmark of classical Indian sculpture's ability to make metaphysics visible.",
+    masters:"Signature work: the Trimūrti Sadāśiva (Cave 1)."
+  },
+  {
+    id:"sanchi", name:"The Great Stūpa, Sāñchī", place:"Raisen district, Madhya Pradesh",
+    lat:23.479, lng:77.739, tags:["sculpt","temple"],
+    era:"3rd c. BCE – 1st c. CE", dynasty:"Maurya, Śuṅga, Sātavāhana", medium:"Stone stūpa & relief gateways",
+    lede:"India's oldest stone sanctuary — a hemispherical dome ringed by story-carved gateways.",
+    body:"Begun by the emperor Aśoka, the hemispherical <b>Great Stūpa</b> was enlarged and encircled by a railing and four <i>toraṇa</i> gateways whose crossbars teem with reliefs of the Buddha's lives — told, in the aniconic manner, through symbols alone: a wheel, a tree, a pair of footprints. The <i>śālabhañjikā</i> bracket-figures, women clasping mango boughs, are among the earliest sensuous forms in Indian art.",
+    context:"Sāñchī records the birth of monumental stone narrative in India and the aniconic phase before the Buddha was ever shown in human form.",
+    masters:"Signature work: the four carved toraṇas, especially the North Gateway."
+  },
+  {
+    id:"sarnath", name:"Sārnāth", place:"Near Varanasi, Uttar Pradesh",
+    lat:25.381, lng:83.024, tags:["sculpt"],
+    era:"3rd c. BCE & 5th c. CE", dynasty:"Maurya & Gupta", medium:"Polished & Chunar sandstone sculpture",
+    lede:"Where the Buddha first taught — and where Gupta sculptors achieved a serene ideal that became modern India's emblem.",
+    body:"At Sārnāth two peaks of Indian sculpture meet. Aśoka's <b>Lion Capital</b>, its four addorsed lions mirror-polished to a glassy sheen, became the emblem of the Republic of India. Eight centuries later, Gupta ateliers carved the <i>Preaching Buddha</i> — eyes lowered, robe rendered as pure transparent surface, a nimbus of foliate scroll behind — the calm classical Buddha type that radiated across Asia.",
+    context:"The Sārnāth Buddha defined the Gupta 'classical' ideal: inward serenity, restraint, and a body glimpsed through a weightless robe.",
+    masters:"Signature works: the Aśokan Lion Capital; the Preaching Buddha (Gupta)."
+  },
+  {
+    id:"mathura", name:"Mathurā School", place:"Mathurā, Uttar Pradesh",
+    lat:27.492, lng:77.673, tags:["sculpt"],
+    era:"1st – 4th c. CE", dynasty:"Kuṣāṇa & Gupta", medium:"Mottled red sandstone",
+    lede:"The workshop that gave the Buddha an Indian face — carved from the region's warm speckled sandstone.",
+    body:"Working in distinctive <b>mottled red sandstone</b>, Mathurā's carvers created — in parallel with Gandhāra — some of the first human images of the Buddha: broad-shouldered, smiling, radiating <i>ojas</i> (spiritual energy). The school also produced exuberant <i>yakṣī</i> figures and served Buddhist, Jain and Hindu patrons alike, making Mathurā the great indigenous engine of early Indian sculpture.",
+    context:"Where Gandhāra looked to Rome, Mathurā drew on native yakṣa forms — its robust, joyous Buddha is the truly Indian answer to the question of how to picture the divine.",
+    masters:"Signature works: the standing Kuṣāṇa Buddha; the Katra Bodhisattva."
+  },
+  {
+    id:"amaravati", name:"Amarāvatī School", place:"Guntur district, Andhra Pradesh",
+    lat:16.573, lng:80.357, tags:["sculpt"],
+    era:"2nd c. BCE – 3rd c. CE", dynasty:"Sātavāhana & Ikṣvāku", medium:"Palnad limestone relief",
+    lede:"The 'pearl' of Deccan sculpture — narrative reliefs of swirling, crowded, dancing energy.",
+    body:"The Amarāvatī <i>mahāchaitya</i>, once faced with luminous white limestone, carried some of the most dynamic reliefs in Indian art. Figures elongate and coil; crowds surge in curved diagonals around scenes of the Buddha's life. This restless, elegant idiom — dispersed today across Chennai, London and beyond after the stūpa's dismantling — profoundly shaped the art of South India and Sri Lanka.",
+    context:"Amarāvatī perfected relief as choreography: the third great ancient school beside Mathurā and Gandhāra, and the fountainhead of southern sculpture.",
+    masters:"Signature works: the drum and railing relief slabs (the 'Amaravati Marbles')."
+  },
+  {
+    id:"pattadakal", name:"Aihoḷe · Bādāmi · Paṭṭadakal", place:"Malaprabha valley, Karnataka",
+    lat:15.949, lng:75.816, tags:["temple","rock"],
+    era:"6th – 8th c. CE", dynasty:"Chalukyas of Bādāmi", medium:"Sandstone temple architecture",
+    lede:"The 'cradle of Indian temple architecture', where northern and southern styles were tried side by side.",
+    body:"Along the Malaprabha, Chalukya builders turned the valley into a laboratory of temple form. Aihoḷe's shrines experiment freely; Bādāmi adds cliff-cut cave temples; and at <b>Paṭṭadakal</b> — their coronation city — Nāgara (northern) and Drāviḍa (southern) towers rise within a single complex, the vast Virūpākṣa temple facing a slender curvilinear <i>śikhara</i> across the yard.",
+    context:"Here Indian architects consciously compared the northern and southern grammars of the temple, forging the syntheses that later dynasties would perfect.",
+    masters:"Signature works: the Virūpākṣa Temple, Paṭṭadakal; the Durga Temple, Aihoḷe."
+  },
+  {
+    id:"mahabalipuram", name:"Māmallapuram", place:"Chengalpattu district, Tamil Nadu",
+    lat:12.623, lng:80.192, tags:["temple","rock","sculpt"],
+    era:"7th – 8th c. CE", dynasty:"Pallavas", medium:"Granite rock-cut & structural",
+    lede:"A Pallava port where art spilled from the caves into the open air and onto the shore of the Bay of Bengal.",
+    body:"At Māmallapuram the Pallavas carved the <i>Five Rathas</i> — monolithic model-temples each in a different style — and the immense open-air relief <b>Descent of the Ganges</b>, a whole cliff alive with gods, sages, elephants and a comic cat mimicking an ascetic. The <b>Shore Temple</b>, one of the earliest free-standing stone temples of the south, stands salt-washed against the waves. This granite idiom is the seed of the Dravidian tradition.",
+    context:"Māmallapuram marks the pivot from rock-cut to structural building in the south — the Pallava prologue to the Chola temple.",
+    masters:"Signature works: Descent of the Ganges; the Pancha Rathas; the Shore Temple."
+  },
+  {
+    id:"thanjavur", name:"Thanjāvūr & the Chola Bronzes", place:"Thanjavur, Tamil Nadu",
+    lat:10.783, lng:79.131, tags:["temple","bronze","sculpt"],
+    era:"9th – 13th c. CE", dynasty:"Cholas", medium:"Granite temple & lost-wax bronze",
+    lede:"The imperial climax of southern art — a soaring temple tower and the incomparable dancing Shiva.",
+    body:"Rājarāja I's <b>Bṛhadīśvara Temple</b> (1010 CE) raised a 66-metre granite <i>vimāna</i> capped by an 80-tonne stone — the apogee of Dravidian building. Around it, Chola workshops cast <b>bronzes</b> by the lost-wax method that are the summit of Indian metal sculpture: above all <i>Naṭarāja</i>, Shiva dancing the cosmos into being within a ring of flame, poised, weightless, and mathematically serene.",
+    context:"The Chola Naṭarāja fused theology, dance and metallurgy into a single icon — arguably the most famous image India has given world art.",
+    masters:"Signature works: the Bṛhadīśvara Temple; the Naṭarāja bronze."
+  },
+  {
+    id:"khajuraho", name:"Khajurāho", place:"Chhatarpur district, Madhya Pradesh",
+    lat:24.852, lng:79.932, tags:["temple","sculpt"],
+    era:"c. 950 – 1050 CE", dynasty:"Chandelas", medium:"Sandstone Nāgara temples",
+    lede:"A temple-city where architecture and sculpture fuse into a single upward-surging rhythm of stone.",
+    body:"The Chandelas built some eighty-five shrines (about twenty-five survive) whose clustered <i>śikharas</i> rise like mountain ranges, mirroring the peaks of Mount Meru. Bands of sculpture wrap every wall — gods, celestial <i>surasundarīs</i> at their toilet, warriors, and the famous <i>mithuna</i> couples — carved with a sensuous naturalism that treats the erotic as one facet of a complete, life-affirming cosmos.",
+    context:"Khajurāho is the high classical Nāgara temple: sculpture and architecture conceived as one continuous, ascending organism.",
+    masters:"Signature work: the Kandariya Mahādeva Temple."
+  },
+  {
+    id:"konark", name:"The Sun Temple, Koṇārka", place:"Puri district, Odisha",
+    lat:19.888, lng:86.094, tags:["temple","sculpt"],
+    era:"13th c. CE", dynasty:"Eastern Gaṅga", medium:"Kaliṅga (Odishan) architecture",
+    lede:"A temple built as the chariot of the sun-god, drawn by stone horses across the Odishan coast.",
+    body:"King Narasiṃhadeva I conceived the whole shrine as <b>Sūrya's cosmic chariot</b>: twelve pairs of intricately carved <i>wheels</i>, seven straining horses, the great tower once soaring above the sanctum. Each wheel is a working sundial; the surface is a lacework of dancers, musicians, and voluptuous figures. Though the main tower collapsed, Koṇārka remains the grandest flowering of the Kaliṅga school.",
+    context:"Koṇārka pushed the temple to its most ambitious conceit — architecture as a moving cosmic vehicle — the summit of the eastern Indian tradition.",
+    masters:"Signature works: the carved chariot wheels; the colossal temple horses."
+  },
+  {
+    id:"halebidu", name:"Belūr & Haḷēbīḍu", place:"Hassan district, Karnataka",
+    lat:13.213, lng:75.994, tags:["temple","sculpt"],
+    era:"12th c. CE", dynasty:"Hoysaḷas", medium:"Chloritic (soapstone) schist",
+    lede:"Star-shaped temples carved in soft soapstone with a jeweller's obsessive detail.",
+    body:"The Hoysaḷas built on <b>stellate</b> plans and worked in a soft chloritic schist that hardens with exposure — letting sculptors carve with almost metallic precision. The Hoysaḷeśvara and Chennakeśava temples are covered in continuous friezes of elephants, horsemen and scripture, and in <i>madanikā</i> bracket-figures so finely wrought they seem cast rather than cut. Many bear the proud signatures of their makers.",
+    context:"Hoysaḷa art carried carving to its most ornate extreme, and — unusually — records the individual artists by name.",
+    masters:"Signature works: the Hoysaḷeśvara Temple (Haḷēbīḍu); the madanikā brackets (Belūr)."
+  },
+  {
+    id:"hampi", name:"Hampi · Vijayanagara", place:"Ballari district, Karnataka",
+    lat:15.335, lng:76.462, tags:["temple","sculpt"],
+    era:"14th – 16th c. CE", dynasty:"Vijayanagara Empire", medium:"Granite temple architecture",
+    lede:"The last great classical capital — a city of temples, bazaars and a chariot carved from stone.",
+    body:"Capital of the Vijayanagara Empire, Hampi spread across a boulder-strewn landscape as a city of temples and royal pavilions. The <b>Vitthala Temple</b> holds a stone <i>ratha</i> (chariot) whose wheels once turned and a hall of 'musical' pillars that ring when struck; the Virūpākṣa temple still functions today. Towering <i>gopura</i> gateways announce the mature southern style before the city's sack in 1565.",
+    context:"Vijayanagara gathered and monumentalised the southern tradition one last time — the closing chapter of classical Indian temple-building.",
+    masters:"Signature works: the stone chariot & musical pillars of the Vitthala Temple."
+  }
+];
+
+/* ---------- Projection ---------- */
+/* Equirectangular with longitude compressed by cos(mean lat) for a natural look. */
+const VB_W = 640, VB_H = 760;
+const LNG_MIN = 67.0, LNG_MAX = 97.8, LAT_MIN = 6.5, LAT_MAX = 37.2;
+const COSLAT = Math.cos(22*Math.PI/180);
+const padX = 46, padY = 34;
+
+// normalized then scaled to fit viewBox with padding, preserving proportion
+const rawW = (LNG_MAX - LNG_MIN) * COSLAT;
+const rawH = (LAT_MAX - LAT_MIN);
+const availW = VB_W - padX*2, availH = VB_H - padY*2;
+const scale = Math.min(availW/rawW, availH/rawH);
+const drawW = rawW*scale, drawH = rawH*scale;
+const offX = (VB_W - drawW)/2, offY = (VB_H - drawH)/2;
+
+function project(lng, lat){
+  const x = offX + (lng - LNG_MIN) * COSLAT * scale;
+  const y = offY + (LAT_MAX - lat) * scale;
+  return [x, y];
+}
+
+/* Hand-traced approximate outline of India (lng,lat), clockwise from the north. */
+const OUTLINE = [
+  [74.2,34.4],[76.5,34.9],[78.5,35.3],[79.2,33.0],[80.3,30.4],[81.5,30.2],
+  [83.0,28.4],[85.2,27.9],[87.0,27.2],[88.2,27.9],[89.7,26.2],[90.4,26.9],
+  [92.0,27.4],[93.7,27.0],[95.4,27.9],[96.9,27.3],[97.3,28.2],[96.4,25.2],
+  [95.1,24.0],[94.2,23.9],[93.4,24.1],[93.4,22.2],[92.5,22.0],[92.6,21.3],
+  [91.5,22.9],[91.0,23.6],[89.9,22.1],[88.9,21.7],[87.2,21.5],[86.5,20.1],
+  [85.1,19.5],[83.3,17.9],[82.2,17.0],[80.9,15.9],[80.3,13.5],[79.9,11.4],
+  [79.8,10.3],[79.3,9.2],[78.1,8.4],[77.5,8.08],[76.6,8.9],[76.0,10.0],
+  [75.2,12.0],[74.5,13.9],[73.8,15.4],[73.1,17.4],[72.8,18.9],[72.6,20.5],
+  [72.9,21.4],[71.5,20.9],[70.0,20.8],[69.0,22.2],[68.2,23.6],[69.2,24.0],
+  [70.6,23.9],[71.1,24.7],[70.9,25.9],[70.1,27.0],[71.9,28.0],[73.4,29.6],
+  [74.5,31.0],[75.3,32.3],[74.0,33.3],[74.2,34.4]
+];
+
+/* ---------- SVG art emblems ---------- */
+/* Each returns markup; a soft radiant backdrop plus a stylised motif. */
+function bg(id, a, b){
+  return `<defs><radialGradient id="${id}" cx="50%" cy="34%" r="80%">
+    <stop offset="0%" stop-color="${a}"/><stop offset="100%" stop-color="${b}"/>
+  </radialGradient></defs><rect width="440" height="210" fill="url(#${id})"/>`;
+}
+const ART = {
+  ajanta:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_aj','#5a2740','#2a1522')}
+    <g opacity=".9">
+      <circle cx="220" cy="96" r="58" fill="none" stroke="#e6b6c4" stroke-width="2" opacity=".5"/>
+      <circle cx="220" cy="96" r="70" fill="none" stroke="#e6b6c4" stroke-width="1" opacity=".3"/>
+      <!-- bodhisattva head, tribhanga tilt -->
+      <path d="M220 52 q22 2 24 30 q1 20 -8 34 q-6 12 -16 14 q-10 -2 -16 -14 q-9 -14 -8 -34 q2 -28 24 -30z" fill="#f2d3b6"/>
+      <path d="M196 78 q24 -30 48 0 q2 -26 -24 -30 q-26 4 -24 30z" fill="#241019"/>
+      <path d="M204 128 q16 12 32 0 l6 60 h-44z" fill="#f2d3b6"/>
+      <ellipse cx="209" cy="92" rx="4" ry="2.4" fill="#241019"/>
+      <ellipse cx="231" cy="92" rx="4" ry="2.4" fill="#241019"/>
+      <path d="M214 108 q6 5 12 0" fill="none" stroke="#a5602f" stroke-width="2"/>
+      <!-- lotus in hand -->
+      <g transform="translate(150 150)"><g fill="#e79ab0">
+        <ellipse cx="0" cy="0" rx="6" ry="15"/><ellipse cx="0" cy="0" rx="6" ry="15" transform="rotate(40)"/>
+        <ellipse cx="0" cy="0" rx="6" ry="15" transform="rotate(-40)"/><ellipse cx="0" cy="0" rx="6" ry="15" transform="rotate(80)"/>
+        <ellipse cx="0" cy="0" rx="6" ry="15" transform="rotate(-80)"/></g>
+        <circle r="5" fill="#f4d16b"/></g>
+    </g></svg>`),
+  ellora:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_el','#3a3f6b','#171528')}
+    <g fill="#c9d0f0" opacity=".92" stroke="#8f97c9" stroke-width="1">
+      <rect x="150" y="150" width="140" height="34"/>
+      <rect x="162" y="120" width="116" height="34"/>
+      <rect x="176" y="92" width="88" height="30"/>
+      <rect x="190" y="68" width="60" height="26"/>
+      <path d="M200 68 h40 l-8 -22 h-24z"/>
+      <rect x="214" y="30" width="12" height="18"/>
+    </g>
+    <g stroke="#5a6099" stroke-width="1" opacity=".5">
+      <line x1="150" y1="167" x2="290" y2="167"/><line x1="162" y1="137" x2="278" y2="137"/>
+    </g>
+    <circle cx="360" cy="52" r="26" fill="none" stroke="#e8b04b" stroke-width="1.5" opacity=".5"/>
+  </svg>`),
+  elephanta:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_ep','#4b5560','#191d22')}
+    <g fill="#dfe6ea" stroke="#8b98a1" stroke-width="1">
+      <!-- three faces trimurti -->
+      <path d="M220 46 q26 4 28 40 q0 30 -12 60 h-32 q-12 -30 -12 -60 q2 -36 28 -40z"/>
+      <path d="M150 92 q18 2 20 30 q0 22 -10 46 h-24 q-8 -24 -6 -48 q3 -26 20 -28z" opacity=".82"/>
+      <path d="M290 92 q-18 2 -20 30 q0 22 10 46 h24 q8 -24 6 -48 q-3 -26 -20 -28z" opacity=".82"/>
+      <path d="M198 74 q22 -20 44 0 q2 -22 -22 -26 q-24 4 -22 26z" fill="#20262b"/>
+    </g>
+    <g fill="#20262b"><ellipse cx="210" cy="88" rx="3.6" ry="2.2"/><ellipse cx="230" cy="88" rx="3.6" ry="2.2"/></g>
+    <path d="M214 104 q6 4 12 0" fill="none" stroke="#7c5a3a" stroke-width="2"/>
+  </svg>`),
+  sanchi:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_sn','#4d6b52','#161f18')}
+    <g stroke="#cfe0cf" stroke-width="2" fill="none" opacity=".9">
+      <path d="M150 170 a70 62 0 0 1 140 0" fill="#b7c9b3"/>
+      <rect x="150" y="170" width="140" height="8" fill="#9fb59b"/>
+    </g>
+    <!-- torana gate -->
+    <g stroke="#e6cfa0" stroke-width="6" fill="none">
+      <line x1="176" y1="176" x2="176" y2="70"/><line x1="264" y1="176" x2="264" y2="70"/>
+    </g>
+    <g stroke="#e6cfa0" stroke-width="5" fill="none">
+      <line x1="168" y1="78" x2="272" y2="78"/><line x1="168" y1="94" x2="272" y2="94"/><line x1="168" y1="110" x2="272" y2="110"/>
+    </g>
+    <!-- chatra umbrella -->
+    <g stroke="#f4d16b" stroke-width="3" fill="none">
+      <line x1="220" y1="108" x2="220" y2="76"/><line x1="206" y1="88" x2="234" y2="88"/><line x1="210" y1="80" x2="230" y2="80"/>
+    </g>
+  </svg>`),
+  sarnath:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_sr','#6a5a34','#221c10')}
+    <!-- dharma wheel -->
+    <g transform="translate(220 100)" stroke="#f4dca0" stroke-width="2" fill="none">
+      <circle r="60" opacity=".35"/><circle r="46" stroke-width="3"/><circle r="8" fill="#f4dca0"/>
+      ${Array.from({length:24}).map((_,i)=>{const a=i*15*Math.PI/180;return `<line x1="${8*Math.cos(a)}" y1="${8*Math.sin(a)}" x2="${44*Math.cos(a)}" y2="${44*Math.sin(a)}" stroke-width="1.4"/>`}).join('')}
+    </g>
+    <!-- two lions silhouettes -->
+    <g fill="#e8c98a" opacity=".9">
+      <path d="M120 150 q-6 -26 14 -30 q6 -14 20 -8 q10 6 6 20 q10 6 6 20z"/>
+      <path d="M320 150 q6 -26 -14 -30 q-6 -14 -20 -8 q-10 6 -6 20 q-10 6 -6 20z"/>
+    </g>
+  </svg>`),
+  mathura:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_mt','#7a3b2c','#2a1410')}
+    <circle cx="220" cy="92" r="60" fill="none" stroke="#f0c9a0" stroke-width="2" opacity=".45"/>
+    <g fill="#e8a884" stroke="#b06a48" stroke-width="1">
+      <path d="M220 44 q22 3 24 34 q1 18 -8 30 q18 8 22 40 q4 34 -4 62 h-68 q-8 -28 -4 -62 q4 -32 22 -40 q-9 -12 -8 -30 q2 -31 24 -34z"/>
+    </g>
+    <path d="M198 72 q22 -18 44 0 q2 -22 -22 -26 q-24 4 -22 26z" fill="#3a1c14"/>
+    <g fill="#3a1c14"><ellipse cx="210" cy="86" rx="3.4" ry="2"/><ellipse cx="230" cy="86" rx="3.4" ry="2"/></g>
+    <circle cx="220" cy="60" r="4" fill="#f4d16b"/>
+    <path d="M212 100 q8 5 16 0" fill="none" stroke="#8a4a30" stroke-width="2"/>
+  </svg>`),
+  amaravati:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_am','#4a6b78','#141f24')}
+    <!-- drum slab: circle with wheel + swirling figures -->
+    <circle cx="220" cy="100" r="72" fill="#d7e4e8" opacity=".14" stroke="#bcd2d8" stroke-width="1.5"/>
+    <g transform="translate(220 100)" stroke="#eaf3f5" stroke-width="1.6" fill="none" opacity=".85">
+      <circle r="26"/><circle r="6" fill="#eaf3f5"/>
+      ${Array.from({length:12}).map((_,i)=>{const a=i*30*Math.PI/180;return `<line x1="${6*Math.cos(a)}" y1="${6*Math.sin(a)}" x2="${25*Math.cos(a)}" y2="${25*Math.sin(a)}"/>`}).join('')}
+    </g>
+    <g stroke="#9fc0c8" stroke-width="2" fill="none" opacity=".7">
+      <path d="M150 100 q10 -30 40 -34"/><path d="M290 100 q-10 30 -40 34"/>
+      <path d="M170 150 q20 -14 44 -8"/><path d="M270 50 q-20 14 -44 8"/>
+    </g>
+  </svg>`),
+  pattadakal:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_pt','#6b5a30','#221c0e')}
+    <!-- two towers: nagara curvilinear + dravida tiered -->
+    <g fill="#e7d3a0" stroke="#a8905a" stroke-width="1">
+      <path d="M150 176 q4 -80 26 -110 q22 30 26 110z"/>
+      <ellipse cx="176" cy="60" rx="10" ry="6" fill="#f4d16b"/>
+      <rect x="250" y="150" width="66" height="26"/><rect x="258" y="124" width="50" height="26"/>
+      <rect x="266" y="100" width="34" height="24"/><path d="M270 100 h26 l-13 -18z"/>
+    </g>
+    <g stroke="#a8905a" stroke-width="1" opacity=".6">
+      <line x1="163" y1="120" x2="189" y2="120"/><line x1="159" y1="150" x2="193" y2="150"/>
+    </g>
+  </svg>`),
+  mahabalipuram:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_mb','#5a6a52','#151d18')}
+    <!-- shore temple twin spires -->
+    <g fill="#e4dcc6" stroke="#a89a72" stroke-width="1">
+      <path d="M170 176 l14 -110 l14 110z"/><path d="M244 176 l18 -128 l18 128z"/>
+      <rect x="150" y="176" width="180" height="10"/>
+    </g>
+    <g stroke="#a89a72" stroke-width="1" opacity=".55">
+      <line x1="176" y1="120" x2="192" y2="120"/><line x1="250" y1="110" x2="274" y2="110"/>
+    </g>
+    <!-- waves -->
+    <g stroke="#8fb4c6" stroke-width="2" fill="none" opacity=".7">
+      <path d="M110 196 q14 -8 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"/>
+    </g>
+  </svg>`),
+  thanjavur:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_th','#7a4420','#2a160a')}
+    <!-- nataraja in ring of fire -->
+    <circle cx="220" cy="100" r="74" fill="none" stroke="#f0a860" stroke-width="3" opacity=".7"/>
+    <g stroke="#f4c07a" stroke-width="1.4" fill="none" opacity=".6">
+      ${Array.from({length:24}).map((_,i)=>{const a=i*15*Math.PI/180;const x1=220+70*Math.cos(a),y1=100+70*Math.sin(a),x2=220+82*Math.cos(a),y2=100+82*Math.sin(a);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}).join('')}
+    </g>
+    <g fill="#f3c98a" stroke="#b07030" stroke-width="1.1" stroke-linejoin="round">
+      <!-- head + halo -->
+      <circle cx="220" cy="58" r="10"/>
+      <!-- torso, tribhanga bend -->
+      <path d="M220 68 q9 2 8 20 q-1 12 -6 20 q7 4 8 16 l-20 2 q-6 -12 -4 -22 q-6 -10 -4 -22 q1 -12 14 -14z"/>
+      <!-- upper arms: drum hand (upper right) + fire hand (upper left) -->
+      <path d="M222 78 q22 -10 40 -26 l6 7 q-16 20 -40 27z"/>
+      <path d="M218 78 q-22 -8 -42 -20 l-5 8 q18 14 43 20z"/>
+      <!-- lower arms: gajahasta across (right) + abhaya (left) -->
+      <path d="M222 92 q20 6 30 -6 l6 6 q-12 18 -38 10z"/>
+      <path d="M216 92 q-14 4 -18 20 l9 3 q4 -14 15 -17z"/>
+      <!-- right leg planted, left leg lifted & bent across -->
+      <path d="M214 122 q-2 14 -8 22 l10 4 q8 -12 8 -24z"/>
+      <path d="M222 122 q10 6 8 20 q-2 8 -12 10 l-4 -8 q8 -2 8 -12z"/>
+    </g>
+    <!-- drum & flame accents -->
+    <circle cx="266" cy="50" r="5" fill="#f4d16b"/>
+    <path d="M172 56 q-4 -8 2 -12 q0 8 6 8 q-2 6 -8 4z" fill="#f0a860"/>
+    <!-- apasmara dwarf pedestal + lotus -->
+    <ellipse cx="216" cy="156" rx="26" ry="7" fill="#8a4a1e"/>
+    <ellipse cx="216" cy="152" rx="14" ry="4" fill="#b3672c"/>
+  </svg>`),
+  khajuraho:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_kh','#6a4a5a','#211520')}
+    <!-- cluster of rising shikharas -->
+    <g fill="#e6c9a6" stroke="#a8845e" stroke-width="1">
+      <path d="M150 178 q6 -60 20 -80 q14 20 20 80z"/>
+      <path d="M186 178 q8 -86 30 -116 q22 30 30 116z"/>
+      <path d="M262 178 q6 -66 22 -88 q16 22 22 88z"/>
+      <ellipse cx="216" cy="58" rx="9" ry="6" fill="#f4d16b"/>
+      <ellipse cx="170" cy="94" rx="7" ry="4" fill="#f4d16b"/>
+      <ellipse cx="284" cy="86" rx="7" ry="4" fill="#f4d16b"/>
+    </g>
+    <g stroke="#a8845e" stroke-width="1" opacity=".5">
+      <path d="M198 120 q18 -6 36 0"/><path d="M194 146 q22 -6 44 0"/>
+    </g>
+  </svg>`),
+  konark:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_kn','#7a5a26','#241a0c')}
+    <!-- great chariot wheel -->
+    <g transform="translate(220 104)" stroke="#f0d69a" stroke-width="2" fill="none">
+      <circle r="80" opacity=".3"/><circle r="66"/><circle r="52" stroke-width="3"/><circle r="14"/>
+      ${Array.from({length:16}).map((_,i)=>{const a=i*22.5*Math.PI/180;return `<line x1="${14*Math.cos(a)}" y1="${14*Math.sin(a)}" x2="${52*Math.cos(a)}" y2="${52*Math.sin(a)}" stroke-width="2.4"/>`}).join('')}
+      ${Array.from({length:16}).map((_,i)=>{const a=(i*22.5+11)*Math.PI/180;return `<circle cx="${59*Math.cos(a)}" cy="${59*Math.sin(a)}" r="3" fill="#f0d69a"/>`}).join('')}
+    </g>
+    <circle cx="360" cy="46" r="20" fill="#f4d16b" opacity=".5"/>
+  </svg>`),
+  halebidu:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_hb','#3f5b52','#121b17')}
+    <!-- stellate star plan -->
+    <g transform="translate(220 100)">
+      <g fill="#cfe0d6" opacity=".9" stroke="#8fb0a2" stroke-width="1">
+        ${(()=>{const pts=[];const N=16;for(let i=0;i<N*2;i++){const r=i%2? 78:56;const a=i*Math.PI/N - Math.PI/2;pts.push(`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`)}return `<polygon points="${pts.join(' ')}"/>`})()}
+      </g>
+      <g fill="#3f5b52" opacity=".9" stroke="#8fb0a2" stroke-width=".8">
+        ${(()=>{const pts=[];const N=16;for(let i=0;i<N*2;i++){const r=i%2? 40:26;const a=i*Math.PI/N - Math.PI/2;pts.push(`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`)}return `<polygon points="${pts.join(' ')}"/>`})()}
+      </g>
+      <circle r="10" fill="#e8b04b"/>
+    </g>
+  </svg>`),
+  hampi:(`<svg class="art" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice">
+    ${bg('g_hp','#6b5236','#221a10')}
+    <!-- gopura + stone chariot wheel -->
+    <g fill="#e6d2ac" stroke="#a88e5e" stroke-width="1">
+      <path d="M140 176 l10 -104 h56 l10 104z"/>
+      <path d="M150 72 h56 l-10 -20 h-36z"/>
+    </g>
+    <g stroke="#a88e5e" stroke-width="1" opacity=".55">
+      <line x1="150" y1="100" x2="206" y2="100"/><line x1="152" y1="126" x2="204" y2="126"/><line x1="154" y1="152" x2="202" y2="152"/>
+    </g>
+    <!-- stone chariot -->
+    <g fill="#e6d2ac" stroke="#a88e5e" stroke-width="1">
+      <rect x="256" y="120" width="76" height="34"/><path d="M256 120 h76 l-10 -20 h-56z"/>
+    </g>
+    <g transform="translate(274 160)" stroke="#a88e5e" stroke-width="2" fill="none"><circle r="14"/>${Array.from({length:8}).map((_,i)=>{const a=i*45*Math.PI/180;return `<line x1="0" y1="0" x2="${14*Math.cos(a)}" y2="${14*Math.sin(a)}"/>`}).join('')}</g>
+    <g transform="translate(316 160)" stroke="#a88e5e" stroke-width="2" fill="none"><circle r="14"/>${Array.from({length:8}).map((_,i)=>{const a=i*45*Math.PI/180;return `<line x1="0" y1="0" x2="${14*Math.cos(a)}" y2="${14*Math.sin(a)}"/>`}).join('')}</g>
+  </svg>`)
+};
+const HEROBG = {
+  ajanta:'#3a1c2a', ellora:'#22233c', elephanta:'#232a30', sanchi:'#20301f',
+  sarnath:'#2e2712', mathura:'#2f1712', amaravati:'#182a30', pattadakal:'#2b2410',
+  mahabalipuram:'#1e281f', thanjavur:'#2e1a0c', khajuraho:'#281a24', konark:'#2a2010',
+  halebidu:'#152520', hampi:'#221a10'
+};
+
+/* ---------- Build map ---------- */
+const svg = document.getElementById('map');
+const SVGNS = "http://www.w3.org/2000/svg";
+let activeFilter = "all";
+let currentId = SITES[0].id;
+
+function el(name, attrs, html){
+  const e=document.createElementNS(SVGNS,name);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(html!=null) e.innerHTML=html;
+  return e;
+}
+
+function buildMap(){
+  svg.innerHTML="";
+  // gradient + defs
+  const defs = el('defs',{});
+  defs.innerHTML = `
+    <linearGradient id="landgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#33262f"/>
+      <stop offset="55%" stop-color="#2a2030"/>
+      <stop offset="100%" stop-color="#211a29"/>
+    </linearGradient>`;
+  svg.appendChild(defs);
+
+  // graticule
+  const grat = el('g',{class:'grat'});
+  for(let lng=70; lng<=95; lng+=5){
+    const [x1,y1]=project(lng,LAT_MAX),[x2,y2]=project(lng,LAT_MIN);
+    grat.appendChild(el('line',{x1,y1,x2,y2}));
+  }
+  for(let lat=10; lat<=35; lat+=5){
+    const [x1,y1]=project(LNG_MIN,lat),[x2,y2]=project(LNG_MAX,lat);
+    grat.appendChild(el('line',{x1,y1,x2,y2}));
+  }
+  svg.appendChild(grat);
+
+  // land
+  const d = OUTLINE.map((p,i)=>{const [x,y]=project(p[0],p[1]);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join(' ')+' Z';
+  svg.appendChild(el('path',{d, class:'land'}));
+
+  // title
+  const [tx,ty]=project(70.5,12.5);
+  svg.appendChild(el('text',{x:tx,y:ty,class:'maptitle'},'B H Ā R A T'));
+
+  // markers
+  SITES.forEach(s=>{
+    const [x,y]=project(s.lng,s.lat);
+    const color = TRADITIONS[s.tags[0]].color;
+    const g = el('g',{class:'marker','data-id':s.id, style:`--c:${color}`, transform:`translate(${x} ${y})`});
+    g.appendChild(el('circle',{class:'halo', r:14, cx:0, cy:0}));
+    g.appendChild(el('circle',{class:'ring', r:11, cx:0, cy:0}));
+    g.appendChild(el('circle',{class:'pin', r:6, cx:0, cy:0}));
+    // label placed to avoid clashing with edges
+    const anchor = x>VB_W*0.62 ? 'end' : 'start';
+    const dx = anchor==='end' ? -14 : 14;
+    g.appendChild(el('text',{class:'lab', x:dx, y:4, 'text-anchor':anchor}, s.name));
+    g.addEventListener('click',()=>select(s.id));
+    svg.appendChild(g);
+  });
+}
+
+/* ---------- Filters ---------- */
+function buildFilters(){
+  const wrap=document.getElementById('filters');
+  const all=document.createElement('button');
+  all.className='chip active'; all.dataset.f='all';
+  all.innerHTML='<span class="dot" style="--c:#f3e9dc"></span>All sites';
+  all.onclick=()=>setFilter('all');
+  wrap.appendChild(all);
+  for(const key in TRADITIONS){
+    const t=TRADITIONS[key];
+    const b=document.createElement('button');
+    b.className='chip'; b.dataset.f=key;
+    b.innerHTML=`<span class="dot" style="--c:${t.color}"></span>${t.label}`;
+    b.onclick=()=>setFilter(key);
+    wrap.appendChild(b);
+  }
+}
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('#filters .chip').forEach(c=>c.classList.toggle('active',c.dataset.f===f));
+  document.querySelectorAll('.marker').forEach(m=>{
+    const s=SITES.find(x=>x.id===m.dataset.id);
+    const on = f==='all'||s.tags.includes(f);
+    m.classList.toggle('dim',!on);
+  });
+}
+
+/* ---------- Detail panel ---------- */
+function select(id){
+  currentId=id;
+  const s=SITES.find(x=>x.id===id);
+  document.querySelectorAll('.marker').forEach(m=>m.classList.toggle('sel',m.dataset.id===id));
+  const idx=SITES.findIndex(x=>x.id===id);
+  const prev=SITES[(idx-1+SITES.length)%SITES.length];
+  const next=SITES[(idx+1)%SITES.length];
+  const tagpills = s.tags.map(t=>`<span class="ptag">${TRADITIONS[t].label}</span>`).join('');
+  const p=document.getElementById('panel');
+  p.style.setProperty('--herobg', HEROBG[id]||'#241a29');
+  p.innerHTML=`
+    <div class="card-hero" style="background:${HEROBG[id]}">
+      ${ART[id]||''}
+      <div class="hero-tag">${tagpills}</div>
+    </div>
+    <div class="card-body">
+      <p class="eyebrow">${s.era}</p>
+      <h2>${s.name}</h2>
+      <p class="place">◈ ${s.place} &nbsp;·&nbsp; ${s.lat.toFixed(2)}°N, ${s.lng.toFixed(2)}°E</p>
+      <div class="meta">
+        <div class="m"><div class="k">Period</div><div class="v">${s.era}</div></div>
+        <div class="m"><div class="k">Patrons</div><div class="v">${s.dynasty}</div></div>
+        <div class="m"><div class="k">Medium</div><div class="v">${s.medium}</div></div>
+      </div>
+      <p class="lede">${s.lede}</p>
+      <p class="body-txt">${s.body}</p>
+      <div class="context">
+        <div class="k">Why it matters</div>
+        <div class="t">${s.context}</div>
+      </div>
+      <p class="masters">${s.masters}</p>
+      <div class="navbtns">
+        <button onclick="select('${prev.id}')">‹ ${prev.name}</button>
+        <button onclick="select('${next.id}')">${next.name} ›</button>
+      </div>
+    </div>`;
+  p.scrollIntoView===undefined?null:null;
+}
+
+buildMap();
+buildFilters();
+select(SITES[0].id);
+</script>
+</body>
+</html>
